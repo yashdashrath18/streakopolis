@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Streakopolis · interactive 3D contribution city</title>
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,'Segoe UI',sans-serif;background:#07130d;color:#eafff1;min-height:100vh;display:flex;flex-direction:column}
+  header{padding:20px 24px 4px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline}
+  h1{margin:0;font-size:clamp(26px,5vw,42px)}
+  p{margin:0;color:#9fd8b4}
+  .badge{border:1px solid #2b6b45;border-radius:999px;padding:3px 12px;font-size:13px;color:#ffd166}
+  #wrap{flex:1;position:relative;min-height:420px}
+  canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+  canvas:active{cursor:grabbing}
+  #tip{position:absolute;pointer-events:none;background:#081b10ee;border:1px solid #2b6b45;border-radius:10px;padding:8px 12px;font-size:14px;display:none;z-index:2}
+  footer{padding:10px 24px 22px;color:#7fae8f;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 22px}
+  button{background:#123524;color:#eafff1;border:1px solid #2b6b45;border-radius:10px;padding:8px 16px;font-size:15px;cursor:pointer;min-height:44px}
+  button:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Streakopolis</h1>
+  <p>Every contribution is a building. Drag to orbit, scroll or pinch to zoom, hover a tower.</p>
+  <span class="badge">SAMPLE DATA</span>
+</header>
+<div id="wrap">
+  <canvas id="city" aria-label="Interactive isometric 3D city built from sample contribution data"></canvas>
+  <div id="tip" role="status"></div>
+</div>
+<footer>
+  <span id="stats"></span>
+  <button id="spin" type="button">Pause orbit</button>
+  <span>Generate your own city SVG for a profile README from the repo generator.</span>
+</footer>
+<script>
+// Deterministic sample calendar, same seed as src/city.mjs sampleCalendar().
+let seed = 20261217;
+const rand = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+const days = [];
+const end = new Date(); end.setHours(0,0,0,0);
+for (let i = 0; i < 182; i++) {
+  const d = new Date(end); d.setDate(end.getDate() - (181 - i));
+  const wave = Math.sin(i / 11) * 0.5 + 0.5;
+  let count = Math.floor(rand() * rand() * 26 * (0.35 + wave));
+  if (d.getDay() === 0 && rand() < 0.55) count = 0;
+  if (i > 166 && count === 0) count = 1 + Math.floor(rand() * 6);
+  days.push({ date: d.toISOString().slice(0,10), count, week: Math.floor(i/7), row: d.getDay() });
+}
+const total = days.reduce((s,d)=>s+d.count,0);
+document.getElementById('stats').textContent =
+  `${total} sample contributions · ${days.filter(d=>d.count>0).length} active days · tallest tower ${Math.max(...days.map(d=>d.count))} in a day`;
+
+const canvas = document.getElementById('city'), ctx = canvas.getContext('2d'), tip = document.getElementById('tip');
+let angle = 0.6, zoom = 1, spinning = !matchMedia('(prefers-reduced-motion: reduce)').matches, hover = null;
+const spinBtn = document.getElementById('spin');
+spinBtn.textContent = spinning ? 'Pause orbit' : 'Resume orbit';
+spinBtn.onclick = () => { spinning = !spinning; spinBtn.textContent = spinning ? 'Pause orbit' : 'Resume orbit'; };
+
+function resize(){ const r = canvas.parentElement.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio||1);
+  canvas.width = r.width*dpr; canvas.height = r.height*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
+addEventListener('resize', resize); resize();
+
+const faces = ['#123524','#175733','#1e7a43','#27a35a','#3ddc84'];
+const lefts = ['#0c2418','#103d24','#14522e','#1a6e3d','#239653'];
+const rights = ['#081a10','#0b2c19','#0f3f22','#13552d','#18753f'];
+const level = c => c<=0?0:c<=2?1:c<=5?2:c<=10?3:4;
+const height = c => c<=0?0:14 + 118*(Math.log1p(Math.min(c,40))/Math.log1p(40));
+
+function project(x, y, z, w, h){
+  const ca = Math.cos(angle), sa = Math.sin(angle);
+  const rx = x*ca - y*sa, ry = x*sa + y*ca;
+  const s = Math.min(w/760, h/520) * zoom;
+  return [w/2 + rx*s, h*0.72 + ry*s*0.5 - z*s, ry];
+}
+function poly(points, fill){ ctx.beginPath(); points.forEach((p,i)=> i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); }
+
+let projected = [];
+function draw(){
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  ctx.clearRect(0,0,w,h);
+  const grad = ctx.createLinearGradient(0,0,0,h);
+  grad.addColorStop(0,'#07130d'); grad.addColorStop(1,'#0e2f1c');
+  ctx.fillStyle = grad; ctx.fillRect(0,0,w,h);
+  ctx.fillStyle = '#f4f1d6'; ctx.beginPath(); ctx.arc(w-70,64,24,0,7); ctx.fill();
+  const items = days.map(d => {
+    const x = (d.week-13)*26, y = (d.row-3)*34;
+    return { ...d, x, y, depth: project(x,y,0,w,h)[2] };
+  }).sort((a,b)=>a.depth-b.depth);
+  projected = [];
+  for (const d of items){
+    const hw = 11, hh = 15, z = height(d.count);
+    const c = [[d.x-hw,d.y-hh],[d.x+hw,d.y-hh],[d.x+hw,d.y+hh],[d.x-hw,d.y+hh]];
+    poly(c.map(([x,y])=>project(x,y,0,w,h)), d.count ? '#0e2a1a' : '#0a1f14');
+    if (!d.count) continue;
+    const lvl = level(d.count);
+    poly([project(d.x-hw,d.y+hh,0,w,h),project(d.x+hw,d.y+hh,0,w,h),project(d.x+hw,d.y+hh,z,w,h),project(d.x-hw,d.y+hh,z,w,h)], lefts[lvl]);
+    poly([project(d.x+hw,d.y-hh,0,w,h),project(d.x+hw,d.y+hh,0,w,h),project(d.x+hw,d.y+hh,z,w,h),project(d.x+hw,d.y-hh,z,w,h)], rights[lvl]);
+    const top = c.map(([x,y])=>project(x,y,z,w,h));
+    poly(top, hover===d ? '#ffe9a8' : faces[lvl]);
+    if (d.count >= 15){ const p = project(d.x,d.y,z+8,w,h); ctx.fillStyle='#ffe9a8'; ctx.beginPath(); ctx.arc(p[0],p[1],2.6,0,7); ctx.fill(); }
+    projected.push({ d, top, cx: top.reduce((s,p)=>s+p[0],0)/4, cy: top.reduce((s,p)=>s+p[1],0)/4 });
+  }
+  if (spinning) angle += 0.0016;
+  requestAnimationFrame(draw);
+}
+draw();
+
+let drag = null;
+canvas.addEventListener('pointerdown', e => { drag = { x:e.clientX, angle }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => {
+  const r = canvas.getBoundingClientRect(), mx = e.clientX-r.left, my = e.clientY-r.top;
+  if (drag){ angle = drag.angle + (e.clientX-drag.x)*0.008; return; }
+  let best = null, bd = 26;
+  for (const p of projected){ const dist = Math.hypot(p.cx-mx, p.cy-my); if (dist<bd){ bd=dist; best=p; } }
+  hover = best?.d || null;
+  if (best){ tip.style.display='block'; tip.style.left=(mx+14)+'px'; tip.style.top=(my+14)+'px';
+    tip.textContent = `${best.d.date} · ${best.d.count} contribution${best.d.count===1?'':'s'}`; }
+  else tip.style.display='none';
+});
+canvas.addEventListener('pointerup', ()=> drag=null);
+canvas.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.max(0.55, Math.min(2.2, zoom*(e.deltaY<0?1.08:0.93))); }, { passive:false });
+</script>
+</body>
+</html>
