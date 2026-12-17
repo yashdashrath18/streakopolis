@@ -188,12 +188,15 @@ export async function fetchContributions(username, token) {
   if (json.errors?.length) throw new Error(json.errors.map(e => e.message).join('; '));
   const c = json.data?.user?.contributionsCollection;
   if (!c) throw new Error(`No contribution data for ${username}`);
+  // GitHub calendars are whole weeks and may include future zero-count days
+  // of the current week; those must not break the current streak.
+  const todayUtc = new Date().toISOString().slice(0, 10);
   return {
     username,
     sample: false,
     days: c.contributionCalendar.weeks.flatMap(w => w.contributionDays.map(d => ({
       date: d.date, count: d.contributionCount, weekday: d.weekday,
-    }))),
+    }))).filter(d => d.date <= todayUtc),
     mix: {
       commits: c.totalCommitContributions,
       pullRequests: c.totalPullRequestContributions,

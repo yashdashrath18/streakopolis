@@ -15,8 +15,12 @@
   #wrap{flex:1;position:relative;min-height:420px}
   canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
   canvas:active{cursor:grabbing}
-  #tip{position:absolute;pointer-events:none;background:#081b10ee;border:1px solid #2b6b45;border-radius:10px;padding:8px 12px;font-size:14px;display:none;z-index:2}
-  footer{padding:10px 24px 22px;color:#7fae8f;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 22px}
+  #tip{position:absolute;pointer-events:none;background:rgba(8,27,16,.92);backdrop-filter:blur(8px);border:1px solid #3ddc84;border-radius:12px;padding:8px 12px;font-size:14px;display:none;z-index:2;box-shadow:0 12px 32px rgba(0,0,0,.4);transition:opacity .15s,transform .15s}
+  footer{padding:12px 24px 22px;color:#9fd8b4;font-size:14px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;background:rgba(7,19,13,.72);backdrop-filter:blur(10px);border-top:1px solid #1e4d30}
+  #stats{background:#0e2f1c;border:1px solid #2b6b45;border-radius:999px;padding:8px 14px}
+  .badge{display:inline-flex;gap:8px;align-items:center}.badge::before{content:'';width:8px;height:8px;border-radius:50%;background:#ffd166;box-shadow:0 0 0 0 rgba(255,209,102,.55);animation:pulse 2s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(255,209,102,0)}100%{box-shadow:0 0 0 0 rgba(255,209,102,0)}}
+  #wrap::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(520px circle at var(--mx,50%) var(--my,40%),rgba(61,220,132,.10),transparent 65%)}
   button{background:#123524;color:#eafff1;border:1px solid #2b6b45;border-radius:10px;padding:8px 16px;font-size:15px;cursor:pointer;min-height:44px}
   button:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
   @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
@@ -112,7 +116,7 @@ draw();
 
 let drag = null;
 canvas.addEventListener('pointerdown', e => { drag = { x:e.clientX, angle }; canvas.setPointerCapture(e.pointerId); });
-canvas.addEventListener('pointermove', e => {
+canvas.addEventListener('pointermove', e => { const wr=canvas.parentElement.getBoundingClientRect(); canvas.parentElement.style.setProperty('--mx',(e.clientX-wr.left)+'px'); canvas.parentElement.style.setProperty('--my',(e.clientY-wr.top)+'px');
   const r = canvas.getBoundingClientRect(), mx = e.clientX-r.left, my = e.clientY-r.top;
   if (drag){ angle = drag.angle + (e.clientX-drag.x)*0.008; return; }
   let best = null, bd = 26;

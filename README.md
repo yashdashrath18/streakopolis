@@ -7,13 +7,14 @@
 ![Status](https://img.shields.io/badge/status-V1-16a34a)
 ![Node](https://img.shields.io/badge/Node-18%2B-339933?logo=node.js&logoColor=white)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-blue)
-![Tests](https://img.shields.io/badge/tests-6%2F6_passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-7%2F7_passing-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-yellow)
 
-![Streakopolis sample city](assets/city.svg)
+![Streakopolis city](assets/city.svg)
 
-> The city above uses clearly labelled **sample data**. Generate it with your
-> own GitHub token to build your real city.
+> The city above is regenerated daily for the repository owner by the
+> included GitHub Action. Forks start from clearly labelled sample data
+> until their first Action run builds the real city.
 
 ## Why
 
@@ -83,7 +84,7 @@ Fork it, enable Actions, and point your profile embed at the fork:
 ## Status and roadmap
 
 **Status: V1, working and tested.** Generator, animated SVG, interactive
-page, daily workflow and 6 tests are in place.
+page, daily workflow and 7 tests are in place.
 
 Roadmap, in order:
 
