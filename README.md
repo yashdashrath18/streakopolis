@@ -16,6 +16,20 @@
 > included GitHub Action. Forks start from clearly labelled sample data
 > until their first Action run builds the real city.
 
+## See it
+
+The interactive version (`index.html`) on desktop, with labelled sample
+data:
+
+![Streakopolis interactive city on desktop, sample data](docs/screenshot-desktop.png)
+
+The same sample city on a phone-sized screen:
+
+<p align="center"><img src="docs/screenshot-mobile.png" alt="Streakopolis interactive city on mobile, sample data" width="390"></p>
+
+Both screenshots use sample data, not a real account. Your fork builds its
+own city from your public activity; see the 2-minute setup below.
+
 ## Why
 
 A contribution graph shows squares. Streakopolis turns the same year into a
