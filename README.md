@@ -22,6 +22,26 @@ A contribution graph shows squares. Streakopolis turns the same year into a
 place: busy days rise as towers, quiet days stay as dark lots, and your
 current streak glows as a road through the city.
 
+## Use it on your profile (2 minutes, no clone)
+
+1. Fork this repository.
+2. In your fork, open the **Actions** tab and enable workflows. GitHub
+   disables scheduled workflows on fresh forks until you do this.
+3. Run **Daily Streakopolis** once by hand (**Actions > Daily Streakopolis >
+   Run workflow**) so `assets/city.svg` is rebuilt from your activity
+   instead of the labelled sample data. After that it regenerates daily at
+   03:17 UTC and commits only when the city changed.
+4. Add this to your profile README, replacing `<your-login>`:
+
+```markdown
+![My Streakopolis](https://raw.githubusercontent.com/<your-login>/streakopolis/main/assets/city.svg)
+```
+
+That is the whole setup. No token to create and nothing to install: the
+workflow uses the built-in `GITHUB_TOKEN` and reads public activity for the
+repository owner. Prefer to generate the SVG yourself? See
+[Quick start](#quick-start) below.
+
 ## How the city is mapped
 
 | City element | GitHub data |
@@ -102,6 +122,25 @@ Roadmap, in order:
 - Window colours encode the overall activity mix, not a per-day split,
   because the contribution calendar reports daily totals.
 - Height uses a capped log scale so one huge day does not flatten the city.
+
+## Troubleshooting
+
+- **The city still shows sample data.** The workflow has not run on your
+  fork yet. Enable Actions in the fork, then run **Daily Streakopolis**
+  manually once from the Actions tab.
+- **The workflow ran but made no commit.** That is expected when the city
+  did not change since the last run; the workflow logs
+  "City unchanged, nothing to commit." and exits cleanly.
+- **My profile still shows an old city.** GitHub caches README images.
+  Check `assets/city.svg` in your fork first: if it is current, the profile
+  image usually refreshes on its own within a few hours.
+- **Private contributions are missing.** The daily Action sees public
+  activity only. See [Honest limits](#honest-limits) before reaching for a
+  personal token, because a generated SVG publishes whatever counts it
+  includes.
+- **The schedule stopped running.** GitHub pauses scheduled workflows in
+  forks after long inactivity. Re-enable the workflow in the Actions tab
+  and run it once manually to restart the daily cycle.
 
 ## Contributing
 
