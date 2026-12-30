@@ -10,6 +10,8 @@
 ![Tests](https://img.shields.io/badge/tests-7%2F7_passing-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-yellow)
 
+**[Try the live interactive demo](https://yashdashrath18.github.io/streakopolis/)** - drag to orbit, scroll to zoom, hover a tower. The hosted demo uses clearly labelled sample data.
+
 ![Streakopolis city](assets/city.svg)
 
 > The city above is regenerated daily for the repository owner by the
@@ -17,6 +19,9 @@
 > until their first Action run builds the real city.
 
 ## See it
+
+**[Open the live interactive demo](https://yashdashrath18.github.io/streakopolis/)**
+(sample data), or look at the screenshots below.
 
 The interactive version (`index.html`) on desktop, with labelled sample
 data:
